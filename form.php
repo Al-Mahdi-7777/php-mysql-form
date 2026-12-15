@@ -17,6 +17,12 @@ if (isset($_POST['nom']) && $_POST['nom'] != "") {
 }
 ?>
 
+<style>
+  body { font-family: Arial; text-align: center; }
+  input { padding: 10px; border-radius: 8px; }
+  button { padding: 10px 20px; background: #007bff; color: white; border: none; border-radius: 8px; }
+</style>
+
 <form method="POST">
   <label>Your name:</label>
   <input type="text" name="nom" required>
