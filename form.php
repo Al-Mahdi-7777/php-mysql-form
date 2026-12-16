@@ -6,6 +6,14 @@ if ($conn->connect_error) {
   die("Connection failed: " . $conn->connect_error);
 }
 
+// DELETE - if user clicked Delete
+if (isset($_GET['delete'])){
+  $id_to_delete = intval($_GET['delete']);
+  $conn->query("DELETE FROM users WHERE id = $id_to_delete");
+  header("Location: form.php");
+  exit();
+}
+
 if (isset($_POST['nom']) && $_POST['nom'] != "") {
   $nom = $_POST['nom'];
   $sql = "INSERT INTO users (nom) VALUES ('$nom')";
@@ -34,7 +42,7 @@ if (isset($_POST['nom']) && $_POST['nom'] != "") {
 $result = $conn->query("SELECT * FROM users");
 if ($result) {
   while ($row = $result->fetch_assoc()) {
-    echo $row['id'] . " - " . $row['nom'] . "<br>";
+    echo $row['id'] . " - " . $row['nom'] . ' <a href="?delete=' . $row['id'] . '">❌ Delete</a><br>';
   }
 } else {
   echo "Select Error: " . $conn->error;
