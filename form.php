@@ -1,4 +1,12 @@
 <?php
+session_start();
+if (!isset($_SESSION['user_id'])) {
+  header("Location: login.php");
+  exit();
+}
+?>
+
+<?php
 error_reporting(E_ALL);
 ini_set('display_errors', 1);
 $conn = new mysqli("localhost", "root", "", "test_db");
@@ -67,6 +75,7 @@ if (isset($_POST['nom']) && $_POST['nom'] != "" && !isset($_POST['update'])) {
 
 <div class="container">
   <h1>👥 My Users</h1>
+  <p style="text-align:center;">Salam, <?php echo $_SESSION['user_nom']; ?>! <a href="logout.php">Logout 🚪</a></p>
 
   <form method="POST" class="form-box">
     <input type="text" name="nom" required placeholder="Your name..." value="<?php echo $edit_nom; ?>">
