@@ -79,14 +79,15 @@ if (isset($_POST['nom']) && $_POST['nom'] != "" && !isset($_POST['update'])) {
     <?php } ?>
   </form>
 
-  <h3>All users:</h3>
+  <?php $count = $conn->query("SELECT COUNT(*) as c FROM users")->fetch_assoc()['c']; ?>
+  <h3>All users (<?php echo $count; ?>):</h3>
   <?php
   $result = $conn->query("SELECT * FROM users");
   if ($result) {
     while ($row = $result->fetch_assoc()) {
       echo '<div class="user-card">';
       echo '<span class="user-name">' . $row['id'] . ' - ' . $row['nom'] . '</span>';
-      echo '<span><a class="btn-edit" href="?edit=' . $row['id'] . '">✏️ Edit</a><a class="btn-delete" href="?delete=' . $row['id'] . '">❌ Delete</a></span>';
+      echo '<span><a class="btn-edit" href="?edit=' . $row['id'] . '">✏️ Edit</a><a class="btn-delete" onclick="return confirm(\'Delete ' . $row['nom'] . ' ?\')" href="?delete=' . $row['id'] . '">❌ Delete</a></span>';
       echo '</div>';
     }
   } else {
