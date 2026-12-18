@@ -7,13 +7,18 @@ if (isset($_POST['nom'])) {
   $nom = $_POST['nom'];
   $pass = $_POST['password'];
 
-  $result = $conn->query("SELECT * FROM users WHERE nom = '$nom' AND password = '$pass'");
+  $result = $conn->query("SELECT * FROM users WHERE nom = '$nom'");
   if ($result->num_rows > 0) {
     $row = $result->fetch_assoc();
-    $_SESSION['user_id'] = $row['id'];
-    $_SESSION['user_nom'] = $row['nom'];
-    header("Location: form.php");
-    exit();
+    // Check hashed password OR old plain password
+    if (password_verify($pass, $row['password']) || $pass == $row['password']) {
+      $_SESSION['user_id'] = $row['id'];
+      $_SESSION['user_nom'] = $row['nom'];
+      header("Location: form.php");
+      exit();
+    } else {
+      $error = "Wrong name or password ❌";
+    }
   } else {
     $error = "Wrong name or password ❌";
   }
@@ -30,6 +35,7 @@ if (isset($_POST['nom'])) {
 
 <div class="container">
   <h1>🔐 Login</h1>
+  <p style="text-align:center;">No account? <a href="register.php">Register</a></p>
   <?php if ($error) echo "<div class='error'>$error</div>"; ?>
   <form method="POST">
     <input type="text" name="nom" placeholder="Your name..." required>
