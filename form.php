@@ -45,7 +45,9 @@ if (isset($_POST['update'])){
 // INSERT - when user clicks Send button
 if (isset($_POST['nom']) && $_POST['nom'] != "" && !isset($_POST['update'])) {
   $nom = $_POST['nom'];
-  $sql = "INSERT INTO users (nom) VALUES ('$nom')";
+  $pass = $_POST['password'] ?? '1234';
+  $hashed = password_hash($pass, PASSWORD_DEFAULT);
+  $sql = "INSERT INTO users (nom, password) VALUES ('$nom', '$hashed')";
   if ($conn->query($sql) === TRUE) {
     echo "<div class='success'>Salam, $nom ! Saved ✅</div>";
   } else {
@@ -79,6 +81,9 @@ if (isset($_POST['nom']) && $_POST['nom'] != "" && !isset($_POST['update'])) {
 
   <form method="POST" class="form-box">
     <input type="text" name="nom" required placeholder="Your name..." value="<?php echo $edit_nom; ?>">
+    <?php if ($edit_id == 0) { ?>
+      <input type="password" name="password" required placeholder="Password...">
+    <?php } ?>
     <?php if ($edit_id > 0) { ?>
       <input type="hidden" name="id" value="<?php echo $edit_id; ?>">
       <button type="submit" name="update">Update</button>
