@@ -44,14 +44,20 @@ if (isset($_POST['update'])){
 
 // INSERT - when user clicks Send button
 if (isset($_POST['nom']) && $_POST['nom'] != "" && !isset($_POST['update'])) {
-  $nom = $_POST['nom'];
+  $nom = trim($_POST['nom']);
   $pass = $_POST['password'] ?? '1234';
   $hashed = password_hash($pass, PASSWORD_DEFAULT);
-  $sql = "INSERT INTO users (nom, password) VALUES ('$nom', '$hashed')";
-  if ($conn->query($sql) === TRUE) {
-    echo "<div class='success'>Salam, $nom ! Saved ✅</div>";
+
+  $check = $conn->query("SELECT id FROM users WHERE nom = '$nom'");
+  if ($check->num_rows > 0) {
+    echo "<div class='error'>User '$nom' already exists ❌</div>";
   } else {
-    echo "<div class='error'>SQL Error: " . $conn->error . "</div>";
+    $sql = "INSERT INTO users (nom, password) VALUES ('$nom', '$hashed')";
+    if ($conn->query($sql) === TRUE) {
+      echo "<div class='success'>Salam, $nom ! Saved ✅</div>";
+    } else {
+      echo "<div class='error'>SQL Error: " . $conn->error . "</div>";
+    }
   }
 }
 ?>
