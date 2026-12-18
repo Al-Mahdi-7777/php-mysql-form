@@ -36,7 +36,16 @@ if (isset($_GET['edit'])){
 // UPDATE - when user clicks Update button
 if (isset($_POST['update'])){
   $id_to_update = intval($_POST['id']);
-  $new_nom = $_POST['nom'];
+  $new_nom = trim($_POST['nom']);
+
+  // Check if another user already has this name (ignore yourself)
+  $check = $conn->query("SELECT id FROM users WHERE nom = '$new_nom' AND id != $id_to_update");
+  if ($check->num_rows > 0) {
+    // Don't update, go back with error in URL
+    header("Location: form.php?error=exists");
+    exit();
+  }
+
   $conn->query("UPDATE users SET nom = '$new_nom' WHERE id = $id_to_update");
   header("Location: form.php");
   exit();
@@ -84,6 +93,9 @@ if (isset($_POST['nom']) && $_POST['nom'] != "" && !isset($_POST['update'])) {
 <div class="container">
   <h1>👥 My Users</h1>
   <p style="text-align:center;">Salam, <?php echo $_SESSION['user_nom']; ?>! <a href="logout.php">Logout 🚪</a></p>
+  <?php if (isset($_GET['error']) && $_GET['error'] == 'exists') { ?>
+  <div class='error'>That name already exists ❌</div>
+  <?php } ?>
 
   <form method="POST" class="form-box">
     <input type="text" name="nom" required placeholder="Your name..." value="<?php echo $edit_nom; ?>">
