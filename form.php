@@ -89,9 +89,18 @@ if (isset($_POST['nom']) && $_POST['nom'] != "" && !isset($_POST['update'])) {
   </form>
 
   <?php $count = $conn->query("SELECT COUNT(*) as c FROM users")->fetch_assoc()['c']; ?>
+  <form method="GET" style="margin-bottom:15px;">
+  <input type="text" name="search" placeholder="Search user..." value="<?php echo $_GET['search'] ?? ''; ?>">
+  <button>🔍 Search</button>
+  </form>
   <h3>All users (<?php echo $count; ?>):</h3>
   <?php
+  $search = $_GET['search'] ?? '';
+  if ($search) {
+  $result = $conn->query("SELECT * FROM users WHERE nom LIKE '%$search%'");
+  } else {
   $result = $conn->query("SELECT * FROM users");
+  }
   if ($result) {
     while ($row = $result->fetch_assoc()) {
       echo '<div class="user-card">';
