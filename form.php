@@ -92,7 +92,7 @@ if (isset($_POST['nom']) && $_POST['nom'] != "" && !isset($_POST['update'])) {
 
 <div class="container">
   <h1>👥 My Users</h1>
-  <p style="text-align:center;">Salam, <?php echo $_SESSION['user_nom']; ?>! <a href="logout.php">Logout 🚪</a></p>
+  <p style="text-align:center;">Salam, <?php echo htmlspecialchars($_SESSION['user_nom']); ?>! <a href="logout.php">Logout 🚪</a></p>
   <?php if (isset($_GET['error']) && $_GET['error'] == 'exists') { ?>
   <div class='error'>That name already exists ❌</div>
   <?php } ?>
@@ -113,7 +113,7 @@ if (isset($_POST['nom']) && $_POST['nom'] != "" && !isset($_POST['update'])) {
 
   <?php $count = $conn->query("SELECT COUNT(*) as c FROM users")->fetch_assoc()['c']; ?>
   <form method="GET" style="margin-bottom:15px;">
-  <input type="text" name="search" placeholder="Search user..." value="<?php echo $_GET['search'] ?? ''; ?>">
+  <input type="text" name="search" placeholder="Search user..." value="<?php echo htmlspecialchars($_GET['search'] ?? ''); ?>">
   <button>🔍 Search</button>
   </form>
   <h3>All users (<?php echo $count; ?>):</h3>
@@ -127,7 +127,7 @@ if (isset($_POST['nom']) && $_POST['nom'] != "" && !isset($_POST['update'])) {
   if ($result) {
     while ($row = $result->fetch_assoc()) {
       echo '<div class="user-card">';
-      echo '<span class="user-name">' . $row['id'] . ' - ' . $row['nom'] . '</span>';
+      echo '<span class="user-name">' . $row['id'] . ' - ' . htmlspecialchars($row['nom']) . '</span>';
       echo '<span><a class="btn-edit" href="?edit=' . $row['id'] . '">✏️ Edit</a><a class="btn-delete" onclick="return confirm(\'Delete ' . $row['nom'] . ' ?\')" href="?delete=' . $row['id'] . '">❌ Delete</a></span>';
       echo '</div>';
     }
