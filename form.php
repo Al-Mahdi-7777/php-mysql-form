@@ -57,16 +57,23 @@ if (isset($_POST['nom']) && $_POST['nom'] != "" && !isset($_POST['update'])) {
   $pass = $_POST['password'] ?? '1234';
   $hashed = password_hash($pass, PASSWORD_DEFAULT);
 
-  $check = $conn->query("SELECT id FROM users WHERE nom = '$nom'");
+  $check_stmt = $conn->prepare("SELECT id FROM users WHERE nom = ?");
+  $check_stmt->bind_param("s", $nom);
+  $check_stmt->execute();
+  $check = $check_stmt->get_result();
+  $check_stmt->close();
+
   if ($check->num_rows > 0) {
-    echo "<div class='error'>User '$nom' already exists ❌</div>";
+    echo "<div class='error'>User '" . htmlspecialchars($nom) . "' already exists ❌</div>";
   } else {
-    $sql = "INSERT INTO users (nom, password) VALUES ('$nom', '$hashed')";
-    if ($conn->query($sql) === TRUE) {
-      echo "<div class='success'>Salam, $nom ! Saved ✅</div>";
+    $stmt = $conn->prepare("INSERT INTO users (nom, password) VALUES (?, ?)");
+    $stmt->bind_param("ss", $nom, $hashed);
+    if ($stmt->execute()) {
+      echo "<div class='success'>Salam, " . htmlspecialchars($nom) . " ! Saved ✅</div>";
     } else {
       echo "<div class='error'>SQL Error: " . $conn->error . "</div>";
     }
+    $stmt->close();
   }
 }
 ?>
@@ -128,7 +135,7 @@ if (isset($_POST['nom']) && $_POST['nom'] != "" && !isset($_POST['update'])) {
     while ($row = $result->fetch_assoc()) {
       echo '<div class="user-card">';
       echo '<span class="user-name">' . $row['id'] . ' - ' . htmlspecialchars($row['nom']) . '</span>';
-      echo '<span><a class="btn-edit" href="?edit=' . $row['id'] . '">✏️ Edit</a><a class="btn-delete" onclick="return confirm(\'Delete ' . $row['nom'] . ' ?\')" href="?delete=' . $row['id'] . '">❌ Delete</a></span>';
+      echo '<span><a class="btn-edit" href="?edit=' . $row['id'] . '">✏️ Edit</a><a class="btn-delete" onclick="return confirm(\'Delete ' . htmlspecialchars(addslashes($row['nom']), ENT_QUOTES) . ' ?\')" href="?delete=' . $row['id'] . '">❌ Delete</a></span>';
       echo '</div>';
     }
   } else {
