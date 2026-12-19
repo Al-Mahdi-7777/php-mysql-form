@@ -55,6 +55,12 @@ if (isset($_POST['update'])){
   $update_stmt->bind_param("si", $new_nom, $id_to_update);
   $update_stmt->execute();
   $update_stmt->close();
+
+  // If I renamed myself, update my session too
+  if ($id_to_update == $_SESSION['user_id']) {
+    $_SESSION['user_nom'] = $new_nom;
+  }
+
   header("Location: form.php");
   exit();
 }
@@ -135,9 +141,14 @@ if (isset($_POST['nom']) && $_POST['nom'] != "" && !isset($_POST['update'])) {
   <?php
   $search = $_GET['search'] ?? '';
   if ($search) {
-  $result = $conn->query("SELECT * FROM users WHERE nom LIKE '%$search%'");
+    $escaped = str_replace(['\\', '%', '_'], ['\\\\', '\\%', '\\_'], $search);
+    $like = "%" . $escaped . "%";
+    $search_stmt = $conn->prepare("SELECT * FROM users WHERE nom LIKE ? ESCAPE '\\\\'");
+    $search_stmt->bind_param("s", $like);
+    $search_stmt->execute();
+    $result = $search_stmt->get_result();
   } else {
-  $result = $conn->query("SELECT * FROM users");
+    $result = $conn->query("SELECT * FROM users");
   }
   if ($result) {
     while ($row = $result->fetch_assoc()) {
