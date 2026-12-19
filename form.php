@@ -39,14 +39,22 @@ if (isset($_POST['update'])){
   $new_nom = trim($_POST['nom']);
 
   // Check if another user already has this name (ignore yourself)
-  $check = $conn->query("SELECT id FROM users WHERE nom = '$new_nom' AND id != $id_to_update");
+  $check_stmt = $conn->prepare("SELECT id FROM users WHERE nom = ? AND id != ?");
+  $check_stmt->bind_param("si", $new_nom, $id_to_update);
+  $check_stmt->execute();
+  $check = $check_stmt->get_result();
+  $check_stmt->close();
+
   if ($check->num_rows > 0) {
     // Don't update, go back with error in URL
     header("Location: form.php?error=exists");
     exit();
   }
 
-  $conn->query("UPDATE users SET nom = '$new_nom' WHERE id = $id_to_update");
+  $update_stmt = $conn->prepare("UPDATE users SET nom = ? WHERE id = ?");
+  $update_stmt->bind_param("si", $new_nom, $id_to_update);
+  $update_stmt->execute();
+  $update_stmt->close();
   header("Location: form.php");
   exit();
 }
